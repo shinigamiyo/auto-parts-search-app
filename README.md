@@ -1,47 +1,43 @@
 # Поиск автозапчастей по артикулу
 
-Это мой вариант тестового задания: я сделал небольшое приложение, которое по введённому артикулу обращается к базе Nirax и показывает найденные позиции.
+Введите артикул, например `OC90`. Приложение запросит каталог Nirax и покажет совпадения в таблице с производителем, названием и идентификатором детали.
 
-## Что реализовано
+**React · Vite · Node.js · Express · Axios**
 
-- **Backend (Node.js + Express)**
-  - Авторизация в Nirax через `/auth` с кешированием токенов и обновлением по `/auth/refresh`.
-  - REST-эндпоинт `GET /api/search/:code`, который валидирует запрос, ходит во внешнее API и возвращает удобный массив объектов.
-  - Обработка ошибок внешнего сервиса, логика повторного логина и аккуратные ответы для клиента.
-- **Frontend (React + Vite)**
-  - Форма с контролируемым полем для артикула и кнопкой «Найти».
-  - Работа с состояниями: загрузка, успех, пустой результат, ошибка.
-  - Таблица с колонками `ID`, `Артикул`, `Производитель`, `Наименование` и компактная стилизация.
-  - Запросы идут на backend; в дев-режиме всё проксируется через Vite.
+## Как проходит запрос
 
-## Как запустить
+1. [Форма поиска](frontend/src/App.jsx) отправляет артикул на сервер и показывает состояние загрузки. Для пустого результата и ошибки предусмотрены разные сообщения.
+2. [Сервер](backend/src/index.js) проверяет артикул и запрашивает Nirax. Логин и пароль остаются на сервере. Он повторно использует токен, обновляет его и при необходимости заново входит в каталог.
+3. Браузер получает список деталей в поле `items`.
 
-1. Клонируйте репозиторий и перейдите в папку проекта:
-   ```bash
-   git clone https://github.com/shinigamiyo/auto-parts-search-app.git
-   cd auto-parts-search-app
-   ```
-2. Подготовьте backend:
-   ```bash
-   cd backend
-   cp .env.example .env   # при необходимости отредактируйте логин/пароль/порт
-   npm install
-   npm start
-   ```
-   Сервер стартует на порту из `.env` (по умолчанию 4000) и слушает `/api/search/:code`.
-3. Запустите frontend в отдельном терминале:
-   ```bash
-   cd ../frontend
-   npm install
-   npm run dev
-   ```
-   Vite поднимет дев-сервер (обычно http://localhost:5173) и настроит прокси на backend.
-4. Откройте указанный адрес, введите артикул — например, `4477` или `OC90` — и убедитесь, что таблица наполняется.
+## Локальный запуск
 
-## Полезные команды
+Понадобятся Node.js, npm и доступ к API Nirax. В первом терминале подготовьте сервер.
 
-- Backend: `npm run dev` — запуск с nodemon.
-- Frontend: `npm run build` — production-сборка, `npm run lint` — проверка ESLint.
+```bash
+git clone https://github.com/shinigamiyo/auto-parts-search-app.git
+cd auto-parts-search-app/backend
+npm ci
+cp .env.example .env
+```
 
+Впишите свои `NIRAX_LOGIN` и `NIRAX_PASSWORD` в локальный `.env`. Оставьте порт 4000, на него настроен [прокси Vite](frontend/vite.config.js). Запустите сервер командой `npm start`.
 
-Ссылка на демо: https://drive.google.com/drive/folders/1FjJNLwgBPcXN6PTpO7QnqLomyZX6esTH?usp=sharing
+Во втором терминале откройте корень репозитория и запустите интерфейс.
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Откройте [localhost:5173](http://localhost:5173) или адрес, который напечатал Vite.
+
+| Проверка | Что показывает |
+| --- | --- |
+| [GET /api/health](http://localhost:4000/api/health) | Доступность локального сервера без обращения к каталогу |
+| [GET /api/search/OC90](http://localhost:4000/api/search/OC90) | Результат запроса в Nirax с вашими настройками |
+
+Для разработки в `backend` доступен `npm run dev` с перезапуском сервера. В `frontend` работают `npm run lint` и `npm run build`.
+
+[Демо на Google Диске](https://drive.google.com/drive/folders/1FjJNLwgBPcXN6PTpO7QnqLomyZX6esTH?usp=sharing) · [Владимир Большаков](https://bolshakov-ai.vercel.app/)
